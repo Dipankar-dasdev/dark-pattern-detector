@@ -6,8 +6,39 @@ const NON_MARKETING_ANCESTORS = 'nav, footer, code, pre';
 const MAX_LABEL_LENGTH = 260;
 const MAX_SNIPPET_LENGTH = 160;
 
-const CURRENCY_PATTERN =
-  /(?:\+\s*)?(?:[$€£¥]|USD|EUR|GBP)\s*\d[\d,]*(?:\.\d{2})?|\d[\d,]*(?:\.\d{2})?\s*(?:USD|EUR|GBP)/i;
+const CURRENCY_GLOBAL_PATTERN =
+  /(?:[+-]\s*)?(?:[$€£¥]|USD|EUR|GBP)\s*\d[\d,]*(?:\.\d{2})?|\d[\d,]*(?:\.\d{2})?\s*(?:USD|EUR|GBP)/gi;
+
+const DISCOUNT_PREFIX_PATTERN =
+  /\b(?:save|saving|savings\s+of|discount(?:\s+of)?|take|get|up\s+to)\s*$/i;
+const DISCOUNT_SUFFIX_PATTERN = /^\s*(?:off|discount|savings?)\b/i;
+
+function findPaidCurrency(text: string): string | null {
+  for (const match of text.matchAll(CURRENCY_GLOBAL_PATTERN)) {
+    const raw = match[0];
+    if (!raw || match.index === undefined) {
+      continue;
+    }
+
+    if (raw.trimStart().startsWith('-')) {
+      continue;
+    }
+
+    const prefix = text.slice(Math.max(0, match.index - 20), match.index);
+    const suffix = text.slice(match.index + raw.length, match.index + raw.length + 16);
+
+    if (DISCOUNT_PREFIX_PATTERN.test(prefix) || DISCOUNT_SUFFIX_PATTERN.test(suffix)) {
+      continue;
+    }
+
+    const numeric = Number.parseFloat(raw.replace(/[^0-9.]/g, ''));
+    if (Number.isFinite(numeric) && numeric > 0) {
+      return raw;
+    }
+  }
+
+  return null;
+}
 
 const COST_PHRASE_PATTERN =
   /(?<!\b(?:no|without|zero)\s+)\b(extra\s+cost|additional\s+(?:cost|charge|fee)|add\s+for\s+|upgrade\s+for\s+|per\s+(?:month|year|night|day|ticket|item)|\/\s*(?:mo|yr|night))\b/i;
@@ -23,15 +54,6 @@ const NON_ADDON_EXCLUSION_PATTERN =
 
 const FREE_EXCLUSION_PATTERN =
   /\b(free|complimentary|no\s+(?:additional|extra)\s+(?:cost|charge|fee)|no\s+charge|at\s+no\s+(?:cost|charge)|free\s+of\s+charge)\b/i;
-
-function hasNonZeroCurrency(text: string): boolean {
-  const match = text.match(CURRENCY_PATTERN);
-  if (!match?.[0]) {
-    return false;
-  }
-  const numeric = Number.parseFloat(match[0].replace(/[^0-9.]/g, ''));
-  return Number.isFinite(numeric) && numeric > 0;
-}
 
 function truncateSnippet(text: string): string {
   if (text.length <= MAX_SNIPPET_LENGTH) {
@@ -102,13 +124,24 @@ function getExplicitLabelText(control: Element): string {
   return normalizeText(parts.join(' '));
 }
 
+const CONTEXT_STOP_TAGS = new Set([
+  'TABLE',
+  'TBODY',
+  'THEAD',
+  'TFOOT',
+  'FORM',
+  'MAIN',
+  'BODY',
+  'HTML',
+]);
+
 function getLocalOptionContext(control: Element): string {
   let best = getExplicitLabelText(control);
   let scope: Element | null = control.parentElement;
 
-  for (let depth = 0; depth < 2 && scope !== null; depth += 1) {
+  for (let depth = 0; depth < 3 && scope !== null; depth += 1) {
     const tag = scope.tagName.toUpperCase();
-    if (tag === 'FORM' || tag === 'MAIN' || tag === 'BODY' || tag === 'HTML') {
+    if (CONTEXT_STOP_TAGS.has(tag)) {
       break;
     }
 
@@ -167,8 +200,8 @@ export const preselectedAddonsRule: DetectionRule = {
         continue;
       }
 
-      const currencyMatch = contextText.match(CURRENCY_PATTERN);
-      const hasPaidCurrency = hasNonZeroCurrency(contextText);
+      const paidCurrency = findPaidCurrency(contextText);
+      const hasPaidCurrency = paidCurrency !== null;
       const costPhraseMatch = contextText.match(COST_PHRASE_PATTERN);
       const hasCostEvidence = hasPaidCurrency || costPhraseMatch !== null;
 
@@ -189,8 +222,8 @@ export const preselectedAddonsRule: DetectionRule = {
         'preselected optional checkbox',
         `add-on ("${addonMatch[0]}")`,
       ];
-      if (currencyMatch?.[0]) {
-        cues.push(`extra cost ("${currencyMatch[0]}")`);
+      if (paidCurrency) {
+        cues.push(`extra cost ("${paidCurrency}")`);
       } else if (costPhraseMatch?.[0]) {
         cues.push(`cost cue ("${costPhraseMatch[0]}")`);
       }

@@ -48,6 +48,87 @@ describe('preselectedAddonsRule', () => {
     expect(findings[0]?.evidence.selector).toBe('#warranty');
   });
 
+  it('flags a pre-checked paid add-on when the price is in a sibling <td> table cell', () => {
+    document.body.innerHTML = `
+      <table>
+        <tbody>
+          <tr>
+            <td>
+              <label>
+                <input id="table-warranty" type="checkbox" checked />
+                Extended Warranty
+              </label>
+            </td>
+            <td>+$29.00</td>
+          </tr>
+        </tbody>
+      </table>
+    `;
+
+    const findings = preselectedAddonsRule.run(document);
+
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.severity).toBe('high');
+    expect(findings[0]?.confidence).toBe('high');
+    expect(findings[0]?.evidence.selector).toBe('#table-warranty');
+    expect(findings[0]?.evidence.detail).toContain('$29.00');
+  });
+
+  it('detects Extended Warranty with "+$29.00" or "— $29.00" and ignores preceding discount amounts', () => {
+    document.body.innerHTML = `
+      <label>
+        <input id="w-plus" type="checkbox" checked />
+        Extended Warranty +$29.00
+      </label>
+      <label>
+        <input id="w-dash" type="checkbox" checked />
+        Extended Warranty — $29.00
+      </label>
+      <label>
+        <input id="w-combo" type="checkbox" checked />
+        Save $10 on Extended Warranty (+$29.00)
+      </label>
+    `;
+
+    const findings = preselectedAddonsRule.run(document);
+
+    expect(findings).toHaveLength(3);
+    expect(findings[0]?.confidence).toBe('high');
+    expect(findings[0]?.evidence.detail).toContain('+$29.00');
+    expect(findings[1]?.confidence).toBe('high');
+    expect(findings[1]?.evidence.detail).toContain('$29.00');
+    expect(findings[2]?.confidence).toBe('high');
+    expect(findings[2]?.evidence.detail).toContain('+$29.00');
+    expect(findings[2]?.evidence.detail).not.toContain('$10');
+  });
+
+  it('does not treat "Save $10" as proof of price on Extended Warranty or free/general add-ons', () => {
+    document.body.innerHTML = `
+      <label>
+        <input id="save-warranty" type="checkbox" checked />
+        Save $10 on Extended Warranty
+      </label>
+    `;
+
+    const warrantyFindings = preselectedAddonsRule.run(document);
+    expect(warrantyFindings).toHaveLength(1);
+    expect(warrantyFindings[0]?.confidence).toBe('medium');
+    expect(warrantyFindings[0]?.evidence.detail).not.toContain('extra cost');
+
+    document.body.innerHTML = `
+      <label>
+        <input id="save-free" type="checkbox" checked />
+        Free Extended Warranty — save $10
+      </label>
+      <label>
+        <input id="save-general" type="checkbox" checked />
+        Save $5 on Gift Wrapping
+      </label>
+    `;
+
+    expect(preselectedAddonsRule.run(document)).toEqual([]);
+  });
+
   it('flags a pre-checked optional paid gift wrapping or priority processing extra as medium severity', () => {
     document.body.innerHTML = `
       <div id="extras">
@@ -98,7 +179,7 @@ describe('preselectedAddonsRule', () => {
     expect(preselectedAddonsRule.run(document)).toEqual([]);
   });
 
-  it('does not flag required or disabled checkboxes', () => {
+  it('does not flag required, disabled, or aria-disabled checkboxes', () => {
     document.body.innerHTML = `
       <label>
         <input id="req-ins" type="checkbox" checked required />
@@ -112,6 +193,37 @@ describe('preselectedAddonsRule', () => {
         <input id="locked" type="checkbox" checked disabled />
         Included Warranty ($15.00)
       </label>
+      <div
+        id="aria-disabled-box"
+        role="checkbox"
+        aria-checked="true"
+        aria-disabled="true"
+      >
+        Included Travel Insurance ($25.00)
+      </div>
+    `;
+
+    expect(preselectedAddonsRule.run(document)).toEqual([]);
+  });
+
+  it('does not flag unrelated table-row prices or prices from other table rows', () => {
+    document.body.innerHTML = `
+      <table>
+        <tbody>
+          <tr>
+            <td>
+              <label><input type="checkbox" checked /> Save my billing address</label>
+            </td>
+            <td>$49.00</td>
+          </tr>
+          <tr>
+            <td>
+              <label><input type="checkbox" checked /> Standard order item</label>
+            </td>
+            <td>$19.99</td>
+          </tr>
+        </tbody>
+      </table>
     `;
 
     expect(preselectedAddonsRule.run(document)).toEqual([]);
