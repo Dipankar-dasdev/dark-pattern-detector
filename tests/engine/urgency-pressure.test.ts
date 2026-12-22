@@ -232,6 +232,58 @@ describe('urgencyPressureRule', () => {
     expect(findings[0]?.evidence.selector).toBe('#inner > p');
   });
 
+  it('deduplicates nested containers sharing identical evidence into one finding', () => {
+    document.body.innerHTML = `
+      <div id="card">
+        <div>
+          <div>
+            <div>Limited time deal Ends in 06:49</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const findings = urgencyPressureRule.run(document);
+
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.evidence.snippet).toBe('Limited time deal Ends in 06:49');
+  });
+
+  it('deduplicates separate cloned or non-nested DOM nodes with identical evidence', () => {
+    document.body.innerHTML = `
+      <div class="carousel">
+        <div class="slide"><div><div>Limited time deal Ends in 06:49</div></div></div>
+        <div class="slide"><div><div>Limited time deal Ends in 06:49</div></div></div>
+        <div class="slide"><div><div>Limited time deal Ends in 06:49</div></div></div>
+      </div>
+    `;
+
+    const findings = urgencyPressureRule.run(document);
+
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.id).toBe('urgency-pressure-1');
+    expect(findings[0]?.evidence.snippet).toBe('Limited time deal Ends in 06:49');
+  });
+
+  it('preserves separate findings for distinct products that share the same countdown', () => {
+    document.body.innerHTML = `
+      <div class="grid">
+        <article id="product-a">
+          <p>Wireless Mouse — Limited time deal Ends in 06:49</p>
+        </article>
+        <article id="product-b">
+          <p>Mechanical Keyboard — Limited time deal Ends in 06:49</p>
+        </article>
+      </div>
+    `;
+
+    const findings = urgencyPressureRule.run(document);
+
+    expect(findings).toHaveLength(2);
+    expect(findings[0]?.evidence.selector).toBe('#product-a > p');
+    expect(findings[1]?.evidence.selector).toBe('#product-b > p');
+  });
+
   it('ignores hidden containers and hidden timer elements', () => {
     document.body.innerHTML = `
       <div hidden>

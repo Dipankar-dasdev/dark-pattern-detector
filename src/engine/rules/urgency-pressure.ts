@@ -237,20 +237,36 @@ export const urgencyPressureRule: DetectionRule = {
         }),
     );
 
-    return deduplicated.map(({ element, evaluation }, index) => ({
-      id: `urgency-pressure-${index + 1}`,
-      ruleId: 'urgency-pressure',
-      category: 'urgency-scarcity',
-      title: 'Time or scarcity pressure detected',
-      severity: evaluation.severity,
-      confidence: evaluation.confidence,
-      explanation:
-        'This section combines an urgency or scarcity claim with supporting pressure cues (such as a countdown, live activity count, or urgent call to action).',
-      evidence: {
-        selector: getElementSelector(element),
-        snippet: truncateSnippet(evaluation.text),
-        detail: `Signals: ${evaluation.signals.map((s) => s.detail).join('; ')}.`,
-      },
-    }));
+    const seenEvidence = new Set<string>();
+    const uniqueFindings: Finding[] = [];
+
+    for (const { element, evaluation } of deduplicated) {
+      const snippet = truncateSnippet(evaluation.text);
+      const detail = `Signals: ${evaluation.signals.map((s) => s.detail).join('; ')}.`;
+      const evidenceKey = `${snippet}\u0000${detail}`;
+
+      if (seenEvidence.has(evidenceKey)) {
+        continue;
+      }
+      seenEvidence.add(evidenceKey);
+
+      uniqueFindings.push({
+        id: `urgency-pressure-${uniqueFindings.length + 1}`,
+        ruleId: 'urgency-pressure',
+        category: 'urgency-scarcity',
+        title: 'Time or scarcity pressure detected',
+        severity: evaluation.severity,
+        confidence: evaluation.confidence,
+        explanation:
+          'This section combines an urgency or scarcity claim with supporting pressure cues (such as a countdown, live activity count, or urgent call to action).',
+        evidence: {
+          selector: getElementSelector(element),
+          snippet,
+          detail,
+        },
+      });
+    }
+
+    return uniqueFindings;
   },
 };
