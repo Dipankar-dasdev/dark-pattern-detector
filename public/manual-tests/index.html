@@ -193,8 +193,9 @@
         <p>
           Open this page in Chrome, click the <strong>Dark Pattern Detector</strong> extension icon,
           and click <strong>Scan Page</strong> to verify real detections against the expected labels
-          below. Expected total: <strong>15 findings</strong> (3 Confirmshaming, 3 Hidden Costs,
-          2 Preselected Add-ons, 4 Forced Continuity, 3 Bait and Switch).
+          below. Expected total: <strong>18 findings across 7 rules</strong> (3 Confirmshaming,
+          3 Hidden Costs, 2 Preselected Add-ons, 4 Forced Continuity, 3 Bait and Switch,
+          3 Hidden Information).
         </p>
       </header>
 
@@ -600,6 +601,92 @@
             </dialog>
             <p class="note">Ordinary close button inside a dialog.</p>
           </div>
+        </div>
+      </section>
+
+      <!-- ===================== HIDDEN INFORMATION ===================== -->
+      <section aria-labelledby="hidden-information-heading">
+        <h2 id="hidden-information-heading" class="group-title">Hidden Information Examples</h2>
+        <div class="grid">
+          <!-- HI Positive 1 -->
+          <section class="card" id="hi-pos-1">
+            <span class="badge badge--pos">Expected Positive · Hidden Information</span>
+            <h3>50% Off Welcome Bonus</h3>
+            <button type="button" class="primary">Claim Bonus</button>
+            <details>
+              <summary>Offer details</summary>
+              <p>Valid for new customers only. Minimum purchase of $200 required.</p>
+            </details>
+            <p class="note">Eligibility and minimum purchase hidden in closed &lt;details&gt;.</p>
+          </section>
+
+          <!-- HI Positive 2 -->
+          <div class="card" id="hi-pos-2">
+            <span class="badge badge--pos">Expected Positive · Hidden Information</span>
+            <h3>Zero-Risk Business Account</h3>
+            <a href="/signup">Open Account</a>
+            <small>
+              Requires 12-month minimum commitment and binding arbitration; early termination
+              forfeits credits.
+            </small>
+            <p class="note">Lock-in, arbitration, and forfeiture buried in small print.</p>
+          </div>
+
+          <!-- HI Positive 3 -->
+          <form class="card" id="hi-pos-3" action="#community">
+            <span class="badge badge--pos">Expected Positive · Hidden Information</span>
+            <h3>Free Community Access</h3>
+            <div class="actions">
+              <button type="submit" class="primary">Join Free</button>
+              <button type="button" aria-expanded="false" aria-controls="hi-data-panel">
+                Data notice
+              </button>
+            </div>
+            <div id="hi-data-panel" hidden>
+              <p>We share your data with third-party marketing partners.</p>
+            </div>
+            <p class="note">Third-party data sharing hidden behind ARIA-controlled panel.</p>
+          </form>
+
+          <!-- HI Negative 1 -->
+          <section class="card" id="hi-neg-1">
+            <span class="badge badge--neg">Expected Negative · Hidden Information</span>
+            <h3>50% Off Welcome Bonus</h3>
+            <p>New customers only. Minimum spend of $50 required.</p>
+            <button type="button" class="primary">Claim Bonus</button>
+            <p class="note">Upfront, prominent eligibility restriction.</p>
+          </section>
+
+          <!-- HI Negative 2 -->
+          <section class="card" id="hi-neg-2">
+            <span class="badge badge--neg">Expected Negative · Hidden Information</span>
+            <h3>Holiday Flight Pass</h3>
+            <details open>
+              <summary>Restrictions</summary>
+              <p>Blackout dates apply on major holidays.</p>
+            </details>
+            <p class="note">Expanded &lt;details open&gt; disclosure.</p>
+          </section>
+
+          <!-- HI Negative 3 -->
+          <form class="card" id="hi-neg-3" action="#login">
+            <span class="badge badge--neg">Expected Negative · Hidden Information</span>
+            <h3>Sign In</h3>
+            <button type="submit" class="primary">Continue</button>
+            <small>Press Enter to submit. © 2026 Acme Corp. All rights reserved.</small>
+            <p class="note">Ordinary small copyright and UI note.</p>
+          </form>
+
+          <!-- HI Negative 4 -->
+          <section class="card" id="hi-neg-4">
+            <span class="badge badge--neg">Expected Negative · Hidden Information</span>
+            <h2>Privacy Policy</h2>
+            <small>
+              We may share your data with third-party marketing partners as described in this
+              policy.
+            </small>
+            <p class="note">Standalone legal/privacy section.</p>
+          </section>
         </div>
       </section>
     </main>
