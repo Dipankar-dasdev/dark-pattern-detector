@@ -72,6 +72,33 @@ describe('baitAndSwitchRule', () => {
     expect(findings[0]?.evidence.detail).toContain('$99.00');
   });
 
+  it('uses the discounted current price rather than an original price when comparing replacements', () => {
+    document.body.innerHTML = `
+      <article id="discounted-switch">
+        <p>Was $99.00, now $19.99 — unavailable at this price, switch to our $49.00 bundle.</p>
+      </article>
+    `;
+
+    const findings = baitAndSwitchRule.run(document);
+
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.evidence.detail).toContain('$19.99');
+    expect(findings[0]?.evidence.detail).toContain('$49.00');
+  });
+
+  it('flags a Free CTA linking to /plans or paid /cart?add=pro destinations', () => {
+    document.body.innerHTML = `
+      <a id="cart-bait" href="/cart?add=pro">Download Free</a>
+      <a id="plans-bait" href="/plans?tier=pro">Get $0 Today</a>
+    `;
+
+    const findings = baitAndSwitchRule.run(document);
+
+    expect(findings).toHaveLength(2);
+    expect(findings[0]?.evidence.selector).toBe('#cart-bait');
+    expect(findings[1]?.evidence.selector).toBe('#plans-bait');
+  });
+
   // Negative cases
   it('does not flag legitimate free signup links', () => {
     document.body.innerHTML = `
@@ -121,6 +148,9 @@ describe('baitAndSwitchRule', () => {
     document.body.innerHTML = `
       <article id="cheaper-alt">
         <p>Original model: $99.00. Out of stock — try this $49.00 alternative instead.</p>
+      </article>
+      <article id="savings-prefix">
+        <p>Save $10.00! Item ($199.00) out of stock — try this $49.00 alternative instead.</p>
       </article>
     `;
 

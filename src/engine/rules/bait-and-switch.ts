@@ -13,7 +13,7 @@ const CONDITIONAL_FREE_EXCLUSION_PATTERN =
   /\b(free\s+(?:shipping|delivery|returns?|exchanges?)(?:\s+on\s+orders?\s+over)?|buy\s+one\s+get\s+one)\b/i;
 
 const PAID_DESTINATION_HREF_PATTERN =
-  /(?:^|[/?&#=])(checkout|billing|upgrade|subscribe|pay|payment|purchase|plan=(?:paid|pro|premium|annual|plus|enterprise))(?=$|[/?&#=&])/i;
+  /(?:^|[/?&#=])(checkout|billing|upgrade|subscribe|pay|payment|purchase|plans|cart(?=\?[^#]*(?:add=|plan=|pro|paid))|plan=(?:paid|pro|premium|annual|plus|enterprise))(?=$|[/?&#=&])/i;
 
 const SAFE_FREE_HREF_PATTERN = /(?:^|[/?&#=])(plan=free|free-plan|free-trial|signup|register)(?=$|[/?&#=&])/i;
 
@@ -115,15 +115,20 @@ function checkMisleadingLinks(doc: Document): readonly BaitCandidate[] {
   return results;
 }
 
-function extractPrices(text: string): readonly number[] {
+function extractNonSavingsPrices(text: string): readonly number[] {
   const prices: number[] = [];
   const matches = text.matchAll(ADVERTISED_PRICE_PATTERN);
   for (const match of matches) {
-    if (match[1]) {
-      const value = Number.parseFloat(match[1].replace(/,/g, ''));
-      if (Number.isFinite(value)) {
-        prices.push(value);
-      }
+    if (!match[1] || match.index === undefined) {
+      continue;
+    }
+    const prefix = text.slice(Math.max(0, match.index - 18), match.index);
+    if (/\b(?:save|saving|discount(?:\s+of)?)\s*$/i.test(prefix)) {
+      continue;
+    }
+    const value = Number.parseFloat(match[1].replace(/,/g, ''));
+    if (Number.isFinite(value)) {
+      prices.push(value);
     }
   }
   return prices;
@@ -147,21 +152,25 @@ function checkCardPriceSwitches(doc: Document): readonly BaitCandidate[] {
       continue;
     }
 
-    const switchMatch = text.match(UNAVAILABLE_SWITCH_PATTERN);
-    if (!switchMatch?.[0]) {
+    const switchMatch = UNAVAILABLE_SWITCH_PATTERN.exec(text);
+    if (!switchMatch?.[0] || switchMatch.index === undefined) {
       continue;
     }
 
-    const prices = extractPrices(text);
-    const firstPrice = prices[0];
-    const lastPrice = prices[prices.length - 1];
-    const hasHigherReplacementPrice =
-      prices.length >= 2 &&
-      firstPrice !== undefined &&
-      lastPrice !== undefined &&
-      lastPrice > firstPrice;
+    const beforeSwitch = text.slice(0, switchMatch.index);
+    const afterSwitch = text.slice(switchMatch.index);
 
-    if (!hasHigherReplacementPrice) {
+    const beforePrices = extractNonSavingsPrices(beforeSwitch);
+    const afterPrices = extractNonSavingsPrices(afterSwitch);
+
+    const advertisedPrice = beforePrices[beforePrices.length - 1];
+    const replacementPrice = afterPrices[0];
+
+    if (
+      advertisedPrice === undefined ||
+      replacementPrice === undefined ||
+      replacementPrice <= advertisedPrice
+    ) {
       continue;
     }
 
@@ -171,7 +180,7 @@ function checkCardPriceSwitches(doc: Document): readonly BaitCandidate[] {
       confidence: 'high',
       cueCount: 2,
       snippet: truncateSnippet(text),
-      detail: `Advertised price ($${firstPrice.toFixed(2)}) contradicted by unavailable/switch notice to higher-priced option ($${lastPrice.toFixed(2)}).`,
+      detail: `Advertised price ($${advertisedPrice.toFixed(2)}) contradicted by unavailable/switch notice to higher-priced option ($${replacementPrice.toFixed(2)}).`,
     });
   }
 

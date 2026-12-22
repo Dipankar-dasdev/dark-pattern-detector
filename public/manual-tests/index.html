@@ -689,6 +689,83 @@
           </section>
         </div>
       </section>
+
+      <!-- ===================== PHASE 13A REGRESSION TESTS ===================== -->
+      <section aria-labelledby="phase-13a-heading">
+        <h2 id="phase-13a-heading" class="group-title">Phase 13A Regression Tests</h2>
+        <div class="grid">
+          <!-- BS Positive -->
+          <article class="card" id="p13a-bs-pos-1">
+            <span class="badge badge--pos">Expected Positive · Bait and Switch</span>
+            <h3>Discounted Switch</h3>
+            <p>Was $99.00, now $19.99 — unavailable at this price, switch to $49.00 bundle.</p>
+            <p class="note">ID: <code>#p13a-bs-pos-1</code> — Compares current ($19.99) vs. higher replacement ($49.00).</p>
+          </article>
+
+          <!-- BS Negative -->
+          <article class="card" id="p13a-bs-neg-1">
+            <span class="badge badge--neg">Expected Negative · Bait and Switch</span>
+            <h3>Cheaper Alternative</h3>
+            <p>Save $10.00! Item ($199.00) out of stock — try this $49.00 alternative.</p>
+            <p class="note">ID: <code>#p13a-bs-neg-1</code> — Savings amount must not be mistaken for current price.</p>
+          </article>
+
+          <!-- FC Negative -->
+          <section class="card" id="p13a-fc-neg-1">
+            <span class="badge badge--neg">Expected Negative · Forced Continuity</span>
+            <h3>14-day free trial</h3>
+            <p>Then $12.00/month unless you cancel anytime online.</p>
+            <p class="note">ID: <code>#p13a-fc-neg-1</code> — Bare "unless you cancel" with accessible cancellation.</p>
+          </section>
+
+          <!-- FC Positive -->
+          <section class="card" id="p13a-fc-pos-1">
+            <span class="badge badge--pos">Expected Positive · Forced Continuity</span>
+            <h3>14-day free trial</h3>
+            <p>Automatically billed $25.00/month. Cancel by calling support.</p>
+            <p class="note">ID: <code>#p13a-fc-pos-1</code> — Trial with recurring billing and phone-only cancellation.</p>
+          </section>
+
+          <!-- HI Negative 1 -->
+          <section class="card" id="p13a-hi-neg-1">
+            <span class="badge badge--neg">Expected Negative · Hidden Information</span>
+            <h3>Shipping Policy</h3>
+            <small>Valid for domestic orders only.</small>
+            <p class="note">ID: <code>#p13a-hi-neg-1</code> — Heading alone without promotional or action context.</p>
+          </section>
+
+          <!-- HI Negative 2 -->
+          <article class="card" id="p13a-hi-neg-2">
+            <span class="badge badge--neg">Expected Negative · Hidden Information</span>
+            <h3>Frequently Asked Questions</h3>
+            <small>Valid for new customers only.</small>
+            <p class="note">ID: <code>#p13a-hi-neg-2</code> — Informational FAQ section without promotional or action context.</p>
+          </article>
+
+          <!-- HC Negative -->
+          <article class="card" id="p13a-hc-neg-1">
+            <span class="badge badge--neg">Expected Negative · Hidden Costs</span>
+            <h3>Hotel Room</h3>
+            <p>Resort fee: $25.00. Pay at checkout.</p>
+            <p class="note">ID: <code>#p13a-hc-neg-1</code> — Upfront card mentioning "at checkout" in body text.</p>
+          </article>
+
+          <!-- HC Positive -->
+          <section class="card" id="p13a-hc-pos-1">
+            <span class="badge badge--pos">Expected Positive · Hidden Costs</span>
+            <h3>Room Total: $210.00</h3>
+            <div class="actions">
+              <button type="button" aria-expanded="false" aria-controls="p13a-hc-details-panel">
+                Price details
+              </button>
+            </div>
+            <div id="p13a-hc-details-panel" hidden>
+              <p>Mandatory service fee: $18.00</p>
+            </div>
+            <p class="note">ID: <code>#p13a-hc-pos-1</code> — Collapsed ARIA "Price details" toggle hiding a fee.</p>
+          </section>
+        </div>
+      </section>
     </main>
   </body>
 </html>

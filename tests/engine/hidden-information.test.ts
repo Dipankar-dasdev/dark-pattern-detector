@@ -115,6 +115,21 @@ describe('hiddenInformationRule', () => {
     expect(hiddenInformationRule.run(document)).toEqual([]);
   });
 
+  it('does not flag informational sections like shipping policies or FAQs with a heading alone', () => {
+    document.body.innerHTML = `
+      <section id="shipping-faq">
+        <h2>Shipping Policy</h2>
+        <small>Valid for continental US only.</small>
+      </section>
+      <article id="general-faq">
+        <h3>Frequently Asked Questions</h3>
+        <small>Promotional codes are non-transferable.</small>
+      </article>
+    `;
+
+    expect(hiddenInformationRule.run(document)).toEqual([]);
+  });
+
   it('does not flag ordinary <small> copyright notices or UI hints', () => {
     document.body.innerHTML = `
       <form id="login-form">

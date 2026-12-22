@@ -125,15 +125,29 @@ describe('forcedContinuityRule', () => {
     expect(forcedContinuityRule.run(document)).toEqual([]);
   });
 
-  it('does not flag clearly disclosed equal-prominence free trials', () => {
+  it('does not flag transparent trials using neutral "unless you cancel anytime online" wording', () => {
     document.body.innerHTML = `
       <section id="clear-trial">
         <h2>14-day free trial</h2>
-        <p>Then $12.00/month. We email a reminder 3 days before charging. Cancel anytime online.</p>
+        <p>Then $12.00/month unless you cancel anytime online. Cancel in 1 click.</p>
       </section>
     `;
 
     expect(forcedContinuityRule.run(document)).toEqual([]);
+  });
+
+  it('still flags trial conversion with genuine phone-only cancellation friction', () => {
+    document.body.innerHTML = `
+      <div id="phone-cancel">
+        <p>14-day free trial</p>
+        <p>Automatically billed $25.00/month. Cancel by calling support.</p>
+      </div>
+    `;
+
+    const findings = forcedContinuityRule.run(document);
+
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.evidence.detail).toContain('cancellation friction');
   });
 
   it('does not flag small text alone without trial/introductory offer context', () => {

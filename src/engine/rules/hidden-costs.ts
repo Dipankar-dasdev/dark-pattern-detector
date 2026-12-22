@@ -56,7 +56,7 @@ function hasCollapsedFeeDisclosure(container: Element): boolean {
       continue;
     }
     const label = getVisibleText(toggle);
-    if (/\b(fees?|charges?|surcharges?|breakdown)\b/i.test(label)) {
+    if (/\b(fees?|charges?|surcharges?|breakdown|price\s+details?|details?)\b/i.test(label)) {
       const controlsId = toggle.getAttribute('aria-controls');
       if (controlsId) {
         const target = container.ownerDocument.getElementById(controlsId);
@@ -114,7 +114,7 @@ function evaluateContainer(container: Element): HiddenCostEvaluation | null {
   }
 
   const hasAmount = CURRENCY_AMOUNT_PATTERN.test(text);
-  const inLateStep = hasLateStepAttribute(container) || LATE_STEP_CONTEXT_PATTERN.test(text);
+  const inLateStep = hasLateStepAttribute(container);
 
   const cues: string[] = [];
   if (feeMatch?.[0]) {

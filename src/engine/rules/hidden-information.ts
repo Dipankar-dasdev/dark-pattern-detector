@@ -62,15 +62,8 @@ function hasOfferOrCtaContext(container: Element, containerText: string): boolea
     return true;
   }
 
-  const hasVisibleCta = Array.from(container.querySelectorAll(CTA_SELECTOR)).some((el) =>
+  return Array.from(container.querySelectorAll(CTA_SELECTOR)).some((el) =>
     isElementVisible(el),
-  );
-  if (hasVisibleCta) {
-    return true;
-  }
-
-  return Array.from(container.querySelectorAll('h1, h2, h3, h4')).some(
-    (heading) => isElementVisible(heading) && getVisibleText(heading).length > 0,
   );
 }
 

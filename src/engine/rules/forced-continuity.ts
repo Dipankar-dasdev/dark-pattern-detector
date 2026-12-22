@@ -16,7 +16,7 @@ const RECURRING_CHARGE_PATTERN =
   /(?:[$€£¥]|USD|EUR|GBP)\s*\d[\d,]*(?:\.\d{2})?\s*(?:\/\s*(?:mo|month|yr|year|wk|week)|per\s+(?:month|year|week)|monthly|annually|yearly)|(?:then|at|to)\s+(?:[$€£¥]|USD|EUR|GBP)\s*\d[\d,]*(?:\.\d{2})?\b/i;
 
 const CANCELLATION_FRICTION_PATTERN =
-  /\b(cancel\s+by\s+calling|call\s+(?:support\s+)?to\s+cancel|email\s+to\s+cancel|cancel\s+at\s+least\s+\d+\s+days?\s+before|unless\s+(?:you\s+)?cancel(?:led)?|no\s+refunds?)\b/i;
+  /\b(cancel\s+by\s+calling|call\s+(?:support\s+)?to\s+cancel|email\s+to\s+cancel|cancel\s+at\s+least\s+\d+\s+days?\s+before|no\s+refunds?)\b/i;
 
 const SAFE_DISCLOSURE_PATTERN =
   /\b(no\s+credit\s+card\s+required|does\s+not\s+auto-?renew|won'?t\s+auto-?renew|no\s+automatic\s+renewal|one-?time\s+payment\s+only)\b/i;

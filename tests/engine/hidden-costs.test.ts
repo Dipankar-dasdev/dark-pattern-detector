@@ -84,7 +84,39 @@ describe('hiddenCostsRule', () => {
     expect(findings[0]?.evidence.selector).toBe('#booking-box');
   });
 
+  it('flags mandatory fees behind a collapsed aria-expanded="false" "Price details" toggle', () => {
+    document.body.innerHTML = `
+      <section id="booking-details">
+        <p>Room total: $210.00</p>
+        <button type="button" aria-expanded="false" aria-controls="details-panel">
+          Price details
+        </button>
+        <div id="details-panel" hidden>
+          <p>Cleaning fee: $45.00</p>
+        </div>
+      </section>
+    `;
+
+    const findings = hiddenCostsRule.run(document);
+
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.severity).toBe('high');
+    expect(findings[0]?.confidence).toBe('high');
+    expect(findings[0]?.evidence.selector).toBe('#booking-details');
+  });
+
   // Negative cases (ordinary upfront pricing must NOT be flagged)
+  it('does not flag an upfront product card merely mentioning "at checkout" in body prose', () => {
+    document.body.innerHTML = `
+      <article id="upfront-hotel">
+        <h3>Hotel Room</h3>
+        <p>Resort fee: $25.00. Pay at checkout.</p>
+      </article>
+    `;
+
+    expect(hiddenCostsRule.run(document)).toEqual([]);
+  });
+
   it('does not flag an ordinary checkout summary with only subtotal, shipping, and tax', () => {
     document.body.innerHTML = `
       <section id="checkout-summary" data-step="payment">
