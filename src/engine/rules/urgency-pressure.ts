@@ -25,6 +25,15 @@ const TIMER_MS_IN_CONTEXT_PATTERN =
 const TIMER_DURATION_PATTERN =
   /\b(in|within)\s+\d+\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)\b/i;
 
+const MULTI_UNIT_DURATION_PATTERN =
+  /\b(?:\d+\s*(?:hours?|hrs?|h)\s+\d+\s*(?:minutes?|mins?|m)(?:\s+\d+\s*(?:seconds?|secs?|s))?|\d+\s*(?:minutes?|mins?|m)\s+\d+\s*(?:seconds?|secs?|s))(?:\s+(?:left|remaining))?\b/i;
+
+const SINGLE_UNIT_COUNTDOWN_PATTERN =
+  /\b\d+\s*(?:hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s)\s+(?:left|remaining)\b/i;
+
+const NON_COUNTDOWN_DURATION_CONTEXT =
+  /\b(?:ships?|shipping|delivers?|delivery|arrives?|estimated|read(?:ing)?\s+time|runtime|duration|elapsed|ago|recorded|walk|drive|commute)\b/i;
+
 const SOCIAL_PROOF_PATTERN =
   /\b\d+\s+(people|users|others|shoppers|customers|travelers|guests|visitors)\s+(are\s+)?(viewing|watching|looking|booking|buying|bought|ordered|have\s+this\s+in)\b/i;
 
@@ -66,6 +75,47 @@ function findUrgentCta(container: Element): string | null {
   return null;
 }
 
+function getLocalClauseContext(text: string, start: number, end: number): string {
+  const beforeSlice = text.slice(Math.max(0, start - 28), start);
+  const afterSlice = text.slice(end, end + 20);
+
+  const lastBoundaryBefore = Math.max(
+    beforeSlice.lastIndexOf('.'),
+    beforeSlice.lastIndexOf('!'),
+    beforeSlice.lastIndexOf('?'),
+    beforeSlice.lastIndexOf(';'),
+  );
+  const trimmedBefore =
+    lastBoundaryBefore >= 0 ? beforeSlice.slice(lastBoundaryBefore + 1) : beforeSlice;
+
+  const firstBoundaryAfter = afterSlice.search(/[.!?;]/);
+  const trimmedAfter =
+    firstBoundaryAfter >= 0 ? afterSlice.slice(0, firstBoundaryAfter) : afterSlice;
+
+  return `${trimmedBefore}${text.slice(start, end)}${trimmedAfter}`;
+}
+
+function matchCountdownDuration(text: string, pattern: RegExp): string | null {
+  const flags = pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`;
+  const globalPattern = new RegExp(pattern.source, flags);
+
+  for (const match of text.matchAll(globalPattern)) {
+    if (!match[0] || match.index === undefined) {
+      continue;
+    }
+    const localContext = getLocalClauseContext(
+      text,
+      match.index,
+      match.index + match[0].length,
+    );
+    if (!NON_COUNTDOWN_DURATION_CONTEXT.test(localContext)) {
+      return match[0];
+    }
+  }
+
+  return null;
+}
+
 function collectSignals(container: Element, text: string): readonly SignalMatch[] {
   const signals: SignalMatch[] = [];
 
@@ -82,6 +132,8 @@ function collectSignals(container: Element, text: string): readonly SignalMatch[
   const hmsMatch = text.match(TIMER_HMS_PATTERN);
   const msContextMatch = text.match(TIMER_MS_IN_CONTEXT_PATTERN);
   const durationMatch = text.match(TIMER_DURATION_PATTERN);
+  const compactMultiMatch = matchCountdownDuration(text, MULTI_UNIT_DURATION_PATTERN);
+  const compactSingleMatch = matchCountdownDuration(text, SINGLE_UNIT_COUNTDOWN_PATTERN);
 
   if (hmsMatch?.[0]) {
     signals.push({ kind: 'timer', detail: `countdown timer ("${hmsMatch[0]}")` });
@@ -91,6 +143,10 @@ function collectSignals(container: Element, text: string): readonly SignalMatch[
     signals.push({ kind: 'timer', detail: `short countdown duration ("${durationMatch[0]}")` });
   } else if (hasVisibleTimerElement(container)) {
     signals.push({ kind: 'timer', detail: 'visible timer/countdown element' });
+  } else if (compactMultiMatch) {
+    signals.push({ kind: 'timer', detail: `compact countdown ("${compactMultiMatch}")` });
+  } else if (compactSingleMatch) {
+    signals.push({ kind: 'timer', detail: `compact countdown ("${compactSingleMatch}")` });
   }
 
   const socialMatch = text.match(SOCIAL_PROOF_PATTERN);

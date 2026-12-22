@@ -72,6 +72,49 @@ describe('urgencyPressureRule', () => {
     expect(findings[0]?.confidence).toBe('medium');
   });
 
+  it('flags compact countdown formats like "2h 15m left", "04m 30s", and "1 hour 20 minutes remaining"', () => {
+    document.body.innerHTML = `
+      <section id="compact-1">
+        <p>Flash sale! 2h 15m left</p>
+      </section>
+      <section id="compact-2">
+        <p>Limited-time offer: 04m 30s</p>
+      </section>
+      <section id="compact-3">
+        <p>Only 3 left — 1 hour 20 minutes remaining</p>
+      </section>
+    `;
+
+    const findings = urgencyPressureRule.run(document);
+
+    expect(findings).toHaveLength(3);
+    expect(findings[0]?.confidence).toBe('high');
+    expect(findings[0]?.evidence.detail).toContain('2h 15m left');
+    expect(findings[1]?.confidence).toBe('high');
+    expect(findings[1]?.evidence.detail).toContain('04m 30s');
+    expect(findings[2]?.confidence).toBe('high');
+    expect(findings[2]?.evidence.detail).toContain('1 hour 20 minutes remaining');
+  });
+
+  it('detects a genuine countdown even when preceded or followed by a delivery estimate', () => {
+    document.body.innerHTML = `
+      <section id="delivery-then-sale">
+        <p>Express delivery in 2h 15m. Flash sale: 04m 30s left!</p>
+      </section>
+      <section id="sale-then-delivery">
+        <p>Flash sale: 04m 30s left! Express delivery in 2h 15m.</p>
+      </section>
+    `;
+
+    const findings = urgencyPressureRule.run(document);
+
+    expect(findings).toHaveLength(2);
+    expect(findings[0]?.evidence.selector).toBe('#delivery-then-sale > p');
+    expect(findings[0]?.evidence.detail).toContain('04m 30s left');
+    expect(findings[1]?.evidence.selector).toBe('#sale-then-delivery > p');
+    expect(findings[1]?.evidence.detail).toContain('04m 30s left');
+  });
+
   // Negative cases (must NOT fire without supporting evidence)
   it('does not flag a standalone limited-time claim without supporting evidence', () => {
     document.body.innerHTML = '<p id="plain">Limited time offer on winter coats.</p>';
@@ -149,6 +192,27 @@ describe('urgencyPressureRule', () => {
       </footer>
       <pre><code>Flash sale! Offer ends in 04:59</code></pre>
     `;
+    expect(urgencyPressureRule.run(document)).toEqual([]);
+  });
+
+  it('does not flag standalone compact durations, delivery estimates, or elapsed-time labels', () => {
+    document.body.innerHTML = `
+      <p id="standalone-compact">2h 15m left</p>
+      <p id="standalone-ms">04m 30s</p>
+      <section id="delivery-est">
+        <p>Limited-time offer: Express delivery in 2h 15m.</p>
+      </section>
+      <section id="elapsed-label">
+        <p>Flash sale recap: 04m 30s elapsed</p>
+      </section>
+      <section id="video-runtime">
+        <p>Limited-time preview — runtime: 1 hour 20 minutes</p>
+      </section>
+      <section id="multiple-ordinary">
+        <p>Limited-time offer: Ships in 2h 15m. Video duration: 04m 30s.</p>
+      </section>
+    `;
+
     expect(urgencyPressureRule.run(document)).toEqual([]);
   });
 
