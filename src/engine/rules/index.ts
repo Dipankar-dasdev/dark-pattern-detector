@@ -1,4 +1,5 @@
 import type { DetectionRule } from '../../shared/types';
+import { baitAndSwitchRule } from './bait-and-switch';
 import { confirmshamingRule } from './confirmshaming';
 import { forcedContinuityRule } from './forced-continuity';
 import { hiddenCostsRule } from './hidden-costs';
@@ -11,4 +12,5 @@ export const activeRules: readonly DetectionRule[] = [
   hiddenCostsRule,
   preselectedAddonsRule,
   forcedContinuityRule,
+  baitAndSwitchRule,
 ];

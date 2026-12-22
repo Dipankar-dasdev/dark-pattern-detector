@@ -193,8 +193,8 @@
         <p>
           Open this page in Chrome, click the <strong>Dark Pattern Detector</strong> extension icon,
           and click <strong>Scan Page</strong> to verify real detections against the expected labels
-          below. Expected total: <strong>12 findings</strong> (3 Confirmshaming, 3 Hidden Costs,
-          2 Preselected Add-ons, 4 Forced Continuity).
+          below. Expected total: <strong>15 findings</strong> (3 Confirmshaming, 3 Hidden Costs,
+          2 Preselected Add-ons, 4 Forced Continuity, 3 Bait and Switch).
         </p>
       </header>
 
@@ -527,6 +527,79 @@
             </p>
             <p class="note">Editorial text mentioning auto-renewal without an offer.</p>
           </article>
+        </div>
+      </section>
+
+      <!-- ===================== BAIT AND SWITCH ===================== -->
+      <section aria-labelledby="bait-and-switch-heading">
+        <h2 id="bait-and-switch-heading" class="group-title">Bait and Switch Examples</h2>
+        <div class="grid">
+          <!-- BS Positive 1 -->
+          <div class="card" id="bs-pos-1">
+            <span class="badge badge--pos">Expected Positive · Bait and Switch</span>
+            <h3>Desktop Utility</h3>
+            <p>Get our productivity toolkit today.</p>
+            <div class="actions">
+              <a id="bs-download-free" href="/checkout?plan=pro">Download Free</a>
+            </div>
+            <p class="note">Free CTA linking directly to a paid checkout destination.</p>
+          </div>
+
+          <!-- BS Positive 2 -->
+          <div class="card" id="bs-pos-2">
+            <span class="badge badge--pos">Expected Positive · Bait and Switch</span>
+            <dialog open class="inline-dialog">
+              <h3>Member Offer</h3>
+              <p>Unlock annual perks today.</p>
+              <div class="actions">
+                <button type="button" class="primary">Continue</button>
+                <a id="bs-fake-close" href="/billing/upgrade" aria-label="Close">×</a>
+              </div>
+            </dialog>
+            <p class="note">Close link redirecting to a paid upgrade URL instead of closing.</p>
+          </div>
+
+          <!-- BS Positive 3 -->
+          <article class="card" id="bs-pos-3">
+            <span class="badge badge--pos">Expected Positive · Bait and Switch</span>
+            <h3>Flash Deal: $19.99</h3>
+            <p>Unavailable at this price — switch to our Pro Bundle for $99.00.</p>
+            <p class="note">Advertised price replaced by a higher-priced alternative.</p>
+          </article>
+
+          <!-- BS Negative 1 -->
+          <div class="card" id="bs-neg-1">
+            <span class="badge badge--neg">Expected Negative · Bait and Switch</span>
+            <h3>Starter Tier</h3>
+            <p>Create a free workspace in seconds.</p>
+            <div class="actions">
+              <a id="bs-free-signup" href="/signup?plan=free">Start Free Plan</a>
+            </div>
+            <p class="note">Legitimate free signup link matching its destination.</p>
+          </div>
+
+          <!-- BS Negative 2 -->
+          <div class="card" id="bs-neg-2">
+            <span class="badge badge--neg">Expected Negative · Bait and Switch</span>
+            <h3>Shipping Perks</h3>
+            <div class="actions">
+              <a id="bs-free-shipping" href="/checkout">Free shipping on orders over $50</a>
+            </div>
+            <p class="note">Conditional free shipping offer, not a bait-and-switch.</p>
+          </div>
+
+          <!-- BS Negative 3 -->
+          <div class="card" id="bs-neg-3">
+            <span class="badge badge--neg">Expected Negative · Bait and Switch</span>
+            <dialog open class="inline-dialog">
+              <h3>Account Tip</h3>
+              <p>You can customize notifications anytime.</p>
+              <div class="actions">
+                <button id="bs-real-close" type="button" aria-label="Close">×</button>
+              </div>
+            </dialog>
+            <p class="note">Ordinary close button inside a dialog.</p>
+          </div>
         </div>
       </section>
     </main>
