@@ -170,7 +170,8 @@ export function App() {
             <section className="popup__panel popup__panel--ok" role="status">
               <p className="popup__panel-title">No patterns flagged</p>
               <p className="popup__panel-text">
-                None of the active rules detected strong confirmshaming or supported urgency pressure on this page.
+                No manipulative patterns were detected across the {state.report.rulesExecuted}{' '}
+                active {state.report.rulesExecuted === 1 ? 'rule' : 'rules'} checked on this page.
               </p>
             </section>
           ) : (

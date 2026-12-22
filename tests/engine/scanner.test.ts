@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { scanDocument } from '../../src/engine/scanner';
 import type { DetectionRule } from '../../src/shared/types';
 
@@ -85,5 +85,123 @@ describe('scanDocument', () => {
     expect(serialized.findings[0]?.confidence).toBe('low');
     expect(serialized.findings[1]?.severity).toBe('low');
     expect(serialized.findings[1]?.confidence).toBe('high');
+  });
+
+  it('isolates a throwing rule so subsequent rules still execute and preserve findings', () => {
+    const doc = document.implementation.createHTMLDocument('Resilience Test');
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const failingRule: DetectionRule = {
+      id: 'broken-rule',
+      category: 'synthetic',
+      title: 'Broken Rule',
+      run: () => {
+        throw new Error('DOM read failed');
+      },
+    };
+
+    const passingRule: DetectionRule = {
+      id: 'healthy-rule',
+      category: 'synthetic',
+      title: 'Healthy Rule',
+      run: () => [
+        {
+          id: 'ok-1',
+          ruleId: 'healthy-rule',
+          category: 'synthetic',
+          title: 'Healthy Finding',
+          severity: 'medium',
+          confidence: 'high',
+          explanation: 'Returned by subsequent rule.',
+          evidence: {
+            selector: '#ok',
+            snippet: 'Item',
+            detail: 'Preserved despite earlier rule failure.',
+          },
+        },
+      ],
+    };
+
+    const report = scanDocument(doc, [failingRule, passingRule]);
+
+    expect(report.rulesExecuted).toBe(2);
+    expect(report.findings).toHaveLength(1);
+    expect(report.findings[0]?.id).toBe('ok-1');
+    expect(report.summary).toEqual({
+      totalFindings: 1,
+      bySeverity: { low: 0, medium: 1, high: 0 },
+    });
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(warnSpy).toHaveBeenCalledWith(
+      '[Dark Pattern Detector] Rule "broken-rule" failed: DOM read failed',
+    );
+
+    warnSpy.mockRestore();
+  });
+
+  it('continues scanning when multiple rules throw', () => {
+    const doc = document.implementation.createHTMLDocument('Multi-Failure Test');
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const failOne: DetectionRule = {
+      id: 'fail-1',
+      category: 'synthetic',
+      title: 'Fail 1',
+      run: () => {
+        throw new Error('Error one');
+      },
+    };
+
+    const okRule: DetectionRule = {
+      id: 'ok-rule',
+      category: 'synthetic',
+      title: 'OK Rule',
+      run: () => [
+        {
+          id: 'kept-1',
+          ruleId: 'ok-rule',
+          category: 'synthetic',
+          title: 'Kept Finding',
+          severity: 'high',
+          confidence: 'high',
+          explanation: 'Preserved between failing rules.',
+          evidence: {
+            selector: '#kept',
+            snippet: 'Sample',
+            detail: 'Preserved.',
+          },
+        },
+      ],
+    };
+
+    const failTwo: DetectionRule = {
+      id: 'fail-2',
+      category: 'synthetic',
+      title: 'Fail 2',
+      run: () => {
+        throw 'Non-error thrown';
+      },
+    };
+
+    const report = scanDocument(doc, [failOne, okRule, failTwo]);
+
+    expect(report.rulesExecuted).toBe(3);
+    expect(report.findings).toHaveLength(1);
+    expect(report.findings[0]?.id).toBe('kept-1');
+    expect(report.summary).toEqual({
+      totalFindings: 1,
+      bySeverity: { low: 0, medium: 0, high: 1 },
+    });
+    expect(warnSpy).toHaveBeenCalledTimes(2);
+    expect(warnSpy).toHaveBeenNthCalledWith(
+      1,
+      '[Dark Pattern Detector] Rule "fail-1" failed: Error one',
+    );
+    expect(warnSpy).toHaveBeenNthCalledWith(
+      2,
+      '[Dark Pattern Detector] Rule "fail-2" failed: Unexpected error',
+    );
+
+    warnSpy.mockRestore();
   });
 });

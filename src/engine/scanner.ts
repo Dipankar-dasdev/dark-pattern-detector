@@ -23,7 +23,12 @@ export function scanDocument(
   const findings: Finding[] = [];
 
   for (const rule of rules) {
-    findings.push(...rule.run(doc));
+    try {
+      findings.push(...rule.run(doc));
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : 'Unexpected error';
+      console.warn(`[Dark Pattern Detector] Rule "${rule.id}" failed: ${reason}`);
+    }
   }
 
   return {
