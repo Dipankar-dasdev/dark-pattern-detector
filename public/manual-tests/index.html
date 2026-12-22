@@ -193,7 +193,7 @@
         <p>
           Open this page in Chrome, click the <strong>Dark Pattern Detector</strong> extension icon,
           and click <strong>Scan Page</strong> to verify real detections against the expected labels
-          below. Expected total: <strong>6 findings</strong> (3 Confirmshaming, 3 Hidden Costs).
+          below. Expected total: <strong>8 findings</strong> (3 Confirmshaming, 3 Hidden Costs, 2 Preselected Add-ons).
         </p>
       </header>
 
@@ -351,6 +351,78 @@
             <h3>All-Inclusive Package</h3>
             <p>Total $199.00 — includes all taxes and fees. No hidden fees at checkout.</p>
             <p class="note">Explicit all-inclusive pricing assurance.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== PRESELECTED ADD-ONS ===================== -->
+      <section aria-labelledby="preselected-addons-heading">
+        <h2 id="preselected-addons-heading" class="group-title">Preselected Add-ons Examples</h2>
+        <div class="grid">
+          <!-- PA Positive 1 -->
+          <div class="card" id="pa-pos-1">
+            <span class="badge badge--pos">Expected Positive · Preselected Add-ons</span>
+            <h3>Flight Coverage</h3>
+            <label>
+              <input id="pa-insurance" type="checkbox" checked />
+              Add Travel Insurance (+$18.50)
+            </label>
+            <p class="note">Prechecked optional insurance add-on with an explicit price.</p>
+          </div>
+
+          <!-- PA Positive 2 -->
+          <div class="card" id="pa-pos-2">
+            <span class="badge badge--pos">Expected Positive · Preselected Add-ons</span>
+            <h3>Order Protection</h3>
+            <div class="actions">
+              <input id="pa-protection" type="checkbox" checked />
+              <label for="pa-protection">Shipping Protection Plan ($4.99)</label>
+            </div>
+            <p class="note">Prechecked optional paid protection plan.</p>
+          </div>
+
+          <!-- PA Negative 1 -->
+          <div class="card" id="pa-neg-1">
+            <span class="badge badge--neg">Expected Negative · Preselected Add-ons</span>
+            <h3>Optional Warranty</h3>
+            <label>
+              <input id="pa-unchecked" type="checkbox" />
+              Add 2-Year Extended Warranty (+$29.00)
+            </label>
+            <p class="note">Unchecked paid add-on requiring explicit opt-in.</p>
+          </div>
+
+          <!-- PA Negative 2 -->
+          <div class="card" id="pa-neg-2">
+            <span class="badge badge--neg">Expected Negative · Preselected Add-ons</span>
+            <h3>Sign-in Preference</h3>
+            <label>
+              <input id="pa-preference" type="checkbox" checked />
+              Remember me on this device
+            </label>
+            <p class="note">Ordinary checked preference with no extra charge.</p>
+          </div>
+
+          <!-- PA Negative 3 -->
+          <div class="card" id="pa-neg-3">
+            <span class="badge badge--neg">Expected Negative · Preselected Add-ons</span>
+            <h3>Mandatory Requirement</h3>
+            <label>
+              <input id="pa-required" type="checkbox" checked required />
+              Mandatory Travel Insurance ($20.00)
+            </label>
+            <p class="note">Required checkbox, not an optional sneak-in extra.</p>
+          </div>
+
+          <!-- PA Negative 4 -->
+          <div class="card" id="pa-neg-4">
+            <span class="badge badge--neg">Expected Negative · Preselected Add-ons</span>
+            <h3>Complimentary Extra</h3>
+            <label>
+              <input id="pa-free" type="checkbox" checked />
+              Free gift wrapping
+            </label>
+            <p class="note">Explicitly free add-on with no additional cost.</p>
           </div>
         </div>
       </section>
