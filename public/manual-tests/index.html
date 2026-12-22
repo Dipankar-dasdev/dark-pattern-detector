@@ -193,9 +193,9 @@
         <p>
           Open this page in Chrome, click the <strong>Dark Pattern Detector</strong> extension icon,
           and click <strong>Scan Page</strong> to verify real detections against the expected labels
-          below. Expected total: <strong>18 findings across 7 rules</strong> (3 Confirmshaming,
-          3 Hidden Costs, 2 Preselected Add-ons, 4 Forced Continuity, 3 Bait and Switch,
-          3 Hidden Information).
+          below. Expected total: <strong>22 findings across 7 active rules</strong> (3 Confirmshaming,
+          4 Hidden Costs, 2 Preselected Add-ons, 5 Forced Continuity, 4 Bait and Switch,
+          3 Hidden Information, 1 Urgency Pressure; including Phase 13A regression cases).
         </p>
       </header>
 
@@ -763,6 +763,28 @@
               <p>Mandatory service fee: $18.00</p>
             </div>
             <p class="note">ID: <code>#p13a-hc-pos-1</code> — Collapsed ARIA "Price details" toggle hiding a fee.</p>
+          </section>
+        </div>
+      </section>
+
+      <!-- ===================== URGENCY PRESSURE ===================== -->
+      <section aria-labelledby="urgency-pressure-heading">
+        <h2 id="urgency-pressure-heading" class="group-title">Urgency Pressure Examples</h2>
+        <div class="grid">
+          <!-- UP Positive 1 -->
+          <section class="card" id="up-pos-1">
+            <span class="badge badge--pos">Expected Positive · Urgency Pressure</span>
+            <h3>Flash Sale</h3>
+            <p>Only 3 left — offer ends in 2h 15m.</p>
+            <p class="note">ID: <code>#up-pos-1</code> — Scarcity and deadline claim paired with a compact timer.</p>
+          </section>
+
+          <!-- UP Negative 1 -->
+          <section class="card" id="up-neg-1">
+            <span class="badge badge--neg">Expected Negative · Urgency Pressure</span>
+            <h3>Standard Shipping</h3>
+            <p>Express delivery in 2h 15m. Store hours: 09:00 AM to 06:00 PM.</p>
+            <p class="note">ID: <code>#up-neg-1</code> — Ordinary delivery estimate and store opening hours.</p>
           </section>
         </div>
       </section>
