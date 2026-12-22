@@ -8,7 +8,7 @@ describe('scanDocument', () => {
     const report = scanDocument(doc);
 
     expect(report.title).toBe('');
-    expect(report.rulesExecuted).toBe(4);
+    expect(report.rulesExecuted).toBe(5);
     expect(report.findings).toEqual([]);
     expect(report.summary).toEqual({
       totalFindings: 0,

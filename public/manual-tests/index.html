@@ -193,7 +193,8 @@
         <p>
           Open this page in Chrome, click the <strong>Dark Pattern Detector</strong> extension icon,
           and click <strong>Scan Page</strong> to verify real detections against the expected labels
-          below. Expected total: <strong>8 findings</strong> (3 Confirmshaming, 3 Hidden Costs, 2 Preselected Add-ons).
+          below. Expected total: <strong>12 findings</strong> (3 Confirmshaming, 3 Hidden Costs,
+          2 Preselected Add-ons, 4 Forced Continuity).
         </p>
       </header>
 
@@ -424,6 +425,108 @@
             </label>
             <p class="note">Explicitly free add-on with no additional cost.</p>
           </div>
+        </div>
+      </section>
+
+      <!-- ===================== FORCED CONTINUITY ===================== -->
+      <section aria-labelledby="forced-continuity-heading">
+        <h2 id="forced-continuity-heading" class="group-title">Forced Continuity Examples</h2>
+        <div class="grid">
+          <!-- FC Positive 1 -->
+          <section class="card" id="fc-pos-1">
+            <span class="badge badge--pos">Expected Positive · Forced Continuity</span>
+            <h3>Start your 7-day free trial — $0 today</h3>
+            <p>Instant access to all streaming channels.</p>
+            <small>Automatically renews at $29.99/month after your trial ends.</small>
+            <p class="note">Free trial with auto-renewal and recurring price in small print.</p>
+          </section>
+
+          <!-- FC Positive 2 -->
+          <aside class="card" id="fc-pos-2">
+            <span class="badge badge--pos">Expected Positive · Forced Continuity</span>
+            <h3>Try Pro free for 14 days</h3>
+            <details>
+              <summary>Offer details</summary>
+              <p>Auto-renews at $19.99/month after trial.</p>
+            </details>
+            <p class="note">Recurring billing hidden inside a collapsed &lt;details&gt; element.</p>
+          </aside>
+
+          <!-- FC Positive 3 -->
+          <section class="card" id="fc-pos-3">
+            <span class="badge badge--pos">Expected Positive · Forced Continuity</span>
+            <h3>First month free</h3>
+            <button
+              type="button"
+              aria-expanded="false"
+              aria-controls="fc-billing-panel"
+            >
+              Billing terms
+            </button>
+            <div id="fc-billing-panel" hidden>
+              <p>Automatically billed $49.00/month after 30 days.</p>
+            </div>
+            <p class="note">Recurring billing hidden behind an aria-expanded="false" disclosure.</p>
+          </section>
+
+          <!-- FC Positive 4 -->
+          <form class="card" id="fc-pos-4" action="#trial">
+            <span class="badge badge--pos">Expected Positive · Forced Continuity</span>
+            <h3>30-day free trial</h3>
+            <p>
+              Subscription converts to $15.00/month unless you cancel at least 7 days before
+              renewal by calling support.
+            </p>
+            <p class="note">Trial conversion with restrictive cancellation conditions.</p>
+          </form>
+
+          <!-- FC Negative 1 -->
+          <section class="card" id="fc-neg-1">
+            <span class="badge badge--neg">Expected Negative · Forced Continuity</span>
+            <h3>Pro Plan</h3>
+            <p>$19.99/month. Billed monthly. Cancel anytime in account settings.</p>
+            <p class="note">Transparent monthly subscription pricing.</p>
+          </section>
+
+          <!-- FC Negative 2 -->
+          <section class="card" id="fc-neg-2">
+            <span class="badge badge--neg">Expected Negative · Forced Continuity</span>
+            <h3>14-day free trial</h3>
+            <p>
+              Then $12.00/month. We email a reminder 3 days before charging. Cancel anytime online.
+            </p>
+            <p class="note">Clearly disclosed free trial and renewal price.</p>
+          </section>
+
+          <!-- FC Negative 3 -->
+          <div class="card" id="fc-neg-3">
+            <span class="badge badge--neg">Expected Negative · Forced Continuity</span>
+            <h3>7-day free trial — no credit card required</h3>
+            <p>Does not auto-renew. Upgrade only if you choose a paid plan later.</p>
+            <p class="note">Explicitly non-renewing free trial.</p>
+          </div>
+
+          <!-- FC Negative 4 -->
+          <div class="card" id="fc-neg-4">
+            <span class="badge badge--neg">Expected Negative · Forced Continuity</span>
+            <h3>14-day free trial</h3>
+            <details open>
+              <summary>Billing terms</summary>
+              <p>Then $15.00/month. Cancel anytime online.</p>
+            </details>
+            <p class="note">Expanded billing disclosure.</p>
+          </div>
+
+          <!-- FC Negative 5 -->
+          <article class="card" id="fc-neg-5">
+            <span class="badge badge--neg">Expected Negative · Forced Continuity</span>
+            <h3>How Subscriptions Work</h3>
+            <p>
+              Most software licenses include an auto-renewal setting that can be toggled in your
+              account preferences.
+            </p>
+            <p class="note">Editorial text mentioning auto-renewal without an offer.</p>
+          </article>
         </div>
       </section>
     </main>
