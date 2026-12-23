@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 64" width="320" height="64" fill="none" role="img" aria-label="Dark Pattern Detector logo">
+  <g transform="translate(0,0) scale(0.5)">
+    <path d="M64 16 106 40v48L64 112 22 88V40L64 16Z" fill="none" stroke="#FF5A36" stroke-width="9" stroke-linejoin="round" />
+    <path d="M42 48h44L64 86 42 48Z" fill="#F8F9FA" />
+    <circle cx="64" cy="60" r="8" fill="#FF5A36" />
+  </g>
+  <text x="76" y="33" fill="#F8F9FA" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.5">Dark Pattern</text>
+  <text x="76" y="50" fill="#FF5A36" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="2.4">DETECTOR</text>
+</svg>

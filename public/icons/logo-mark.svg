@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Dark Pattern Detector mark">
+  <path d="M64 16 106 40v48L64 112 22 88V40L64 16Z" fill="none" stroke="#FF5A36" stroke-width="9" stroke-linejoin="round" />
+  <path d="M42 48h44L64 86 42 48Z" fill="#111318" />
+  <circle cx="64" cy="60" r="8" fill="#FF5A36" />
+</svg>
