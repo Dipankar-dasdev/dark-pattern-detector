@@ -5,6 +5,33 @@ A local, on-demand **Chrome Manifest V3** extension that inspects webpages for *
 Every finding pairs plain-language reasoning with DOM-based evidence, keeping **severity** (potential user impact) separate from **confidence** (signal strength). Findings highlight suspicious UI cues for review—they do **not** prove deceptive or malicious intent.
 
 ---
+## Installation
+
+You can install Dark Pattern Detector directly from the latest GitHub Release.
+
+### 1. Download the extension
+
+1. Visit the [Releases page](https://github.com/Dipankar-dasdev/dark-pattern-detector/releases).
+2. Open the latest release.
+3. Under **Assets**, download `dark-pattern-detector-v0.1.0.zip`.
+4. Extract the downloaded ZIP file into a folder on your computer.
+
+### 2. Load the extension in Chrome
+
+1. Open Google Chrome.
+2. Navigate to `chrome://extensions`.
+3. Enable **Developer mode** using the toggle in the top-right corner.
+4. Click **Load unpacked**.
+5. Select the extracted `dark-pattern-detector-v0.1.0` folder (the folder containing `manifest.json`).
+
+### 3. Start using it
+
+1. Open any website you want to inspect.
+2. Click the Dark Pattern Detector icon in Chrome's extensions toolbar.
+3. Click **Scan Page**.
+4. Review the detected patterns, supporting evidence, severity, and confidence.
+
+**Note:** This is a manually installed, unpacked Chrome extension. It is not currently distributed through the Chrome Web Store.
 
 ## Key Features
 
